@@ -1,3 +1,5 @@
+console.log("ENV KEYS:", Object.keys(process.env).filter(k => k.includes("SLACK")));
+
 import { App } from "@slack/bolt";
 import { VercelReceiver } from "@vercel/slack-bolt";
 import { waitUntil } from "@vercel/functions";
