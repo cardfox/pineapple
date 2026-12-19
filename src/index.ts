@@ -36,4 +36,7 @@ app.event("member_joined_channel", async ({ event, say }) => {
     }
 });
 
-export const POST = receiver.fetch;
+export async function POST(request: Request) {
+    await app.init();
+    return receiver.fetch(request);
+}
