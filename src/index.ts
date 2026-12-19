@@ -1,6 +1,6 @@
 import { App } from "@slack/bolt";
 import { config } from "dotenv";
-import { VercelReceiver } from  "@vercel/slack-bolt";
+import { VercelReceiver, } from  "@vercel/slack-bolt";
 
 config();
 
@@ -41,4 +41,4 @@ app.message(/^poem\b/i, async ({ message, say}) => {
         }
     });
 
-export default { fetch: receiver.fetch };
+export const POST = receiver.fetch;
