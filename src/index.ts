@@ -6,7 +6,9 @@ const token = process.env.SLACK_BOT_TOKEN;
 const signingSecret = process.env.SLACK_SIGNING_SECRET;
 
 if (!token || !signingSecret) {
-  throw new Error("SLACK_BOT_TOKEN and SLACK_SIGNING_SECRET must be set");
+  throw new Error(
+    "SLACK_BOT_TOKEN and SLACK_SIGNING_SECRET must be set in this environment"
+  );
 }
 
 const receiver = new VercelReceiver();
@@ -15,12 +17,20 @@ const app = new App({
   token,
   signingSecret,
   receiver,
-  deferInitialization: true,
+  deferInitialization: true, // ✅ critical
 });
+
+let initPromise: Promise<unknown> | null = null;
+
+async function ensureInitialized() {
+  if (!initPromise) {
+    initPromise = app.init();
+  }
+  await initPromise;
+}
 
 app.command("/pineapples", async ({ ack, respond }) => {
   await ack();
-  console.log("works");
   waitUntil(
     respond({
       response_type: "in_channel",
@@ -52,5 +62,7 @@ app.event("member_joined_channel", async ({ event, say }) => {
   }
 });
 
-// v2: export the receiver's POST handler directly (works with Next.js and similar frameworks)
-export const POST = receiver.POST;
+export async function POST(request: Request) {
+  await ensureInitialized();
+  return receiver.fetch(request);
+}
