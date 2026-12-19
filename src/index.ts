@@ -11,22 +11,15 @@ function getBoltApp() {
         return { app: cachedApp, receiver: cachedReceiver };
     }
 
-    // --- UPDATED SECTION START ---
     const token = process.env["SLACK_BOT_TOKEN"]?.trim().replace(/^["']|["']$/g, "") ?? "";
     const signingSecret = process.env["SLACK_SIGNING_SECRET"]?.trim().replace(/^["']|["']$/g, "") ?? "";
-
-    console.log("PREFIX:", token.slice(0, 5), "TOKEN LEN:", token.length, "SECRET LEN:", signingSecret.length);
 
     const receiver = new VercelReceiver();
     const app = new App({
         token,
         signingSecret,
         receiver,
-        authorize: async () => ({
-            botToken: token,
-        }),
     });
-    // --- UPDATED SECTION END ---
 
     app.command('/pineapples', async ({ ack, respond }) => {
         await ack();
